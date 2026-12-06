@@ -2,12 +2,25 @@
 
 import 'package:material_ui/material_ui.dart';
 
-// App colors
-const Color FB_PRIMARY = Color(0xFF0167F8);
-const Color FB_SECONDARY = Color(0xFF003BB3);
-const Color FB_DARK_PRIMARY = Color(0xFF021452);
-const Color FB_LIGHT_PRIMARY = Color(0xFF74B7FB);
-const Color FB_TEXT_COLOR_WHITE = Color(0xFFE0F0FD);
+// Enhancement 4: the app's own name. Change it here and it updates the
+// AppBar logo and the MaterialApp title.
+const String APP_NAME = 'tambayan';
 
-// The signed-in user (shown in the "Write a comment..." row).
+// Enhancement 5: color palette (teal + coral).
+// Picked from a sample palette site; swap any hex value to restyle the app.
+const Color APP_PRIMARY = Color(0xFF0F766E); // teal - logo, selected tab, links
+const Color APP_SECONDARY = Color(
+  0xFF115E59,
+); // darker teal - pressed/active text
+const Color APP_DARK_PRIMARY = Color(0xFF042F2E); // near-black teal - headings
+const Color APP_LIGHT_PRIMARY = Color(
+  0xFF99E2D8,
+); // mint - placeholders, unread tint
+const Color APP_ACCENT = Color(0xFFF97360); // coral - like button, unread dot
+const Color APP_BACKGROUND = Color(0xFFF1F6F5); // page background behind cards
+const Color APP_TEXT_COLOR_WHITE = Color(
+  0xFFF0FDFA,
+); // text on dark/teal surfaces
+
+// The signed-in user (shown in the "Write a comment..." row and Profile tab).
 const String CURRENT_USER = 'Shesly-Jhaey Peregrina';

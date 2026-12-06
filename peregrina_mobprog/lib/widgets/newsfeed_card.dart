@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../constants.dart';
 import 'custom_text.dart';
 import 'post_action_button.dart';
@@ -12,6 +13,7 @@ class NewsFeedCard extends StatelessWidget {
     required this.postContent,
     required this.date,
     this.numOfLikes = 0,
+    this.numOfComments = 0,
     this.hasImage = false,
     this.imagePath,
     this.avatarPath,
@@ -21,6 +23,7 @@ class NewsFeedCard extends StatelessWidget {
   final String postContent;
   final String date;
   final int numOfLikes;
+  final int numOfComments;
   final bool hasImage;
   final String? imagePath; // the post's photo (optional)
   final String? avatarPath; // the user's profile photo (optional)
@@ -28,6 +31,12 @@ class NewsFeedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ScreenUtil().setSp(12)),
+      ),
       margin: EdgeInsets.symmetric(
         horizontal: ScreenUtil().setWidth(8),
         vertical: ScreenUtil().setHeight(5),
@@ -56,7 +65,9 @@ class NewsFeedCard extends StatelessWidget {
                 LikeButton(likes: numOfLikes),
                 PostActionButton(
                   icon: Icons.chat_bubble_outline,
-                  label: 'Comment',
+                  label: numOfComments == 0
+                      ? 'Comment'
+                      : 'Comment ($numOfComments)',
                   onPressed: () => showComingSoon(context, 'Commenting'),
                 ),
                 PostActionButton(
@@ -92,13 +103,20 @@ class NewsFeedCard extends StatelessWidget {
               ),
               Row(
                 children: [
-                  CustomText(
-                    text: date,
-                    fontSize: ScreenUtil().setSp(11),
-                    color: Colors.grey,
+                  // Flexible: long dates wrap instead of overflowing.
+                  Flexible(
+                    child: CustomText(
+                      text: date,
+                      fontSize: ScreenUtil().setSp(11),
+                      color: Colors.grey,
+                    ),
                   ),
                   SizedBox(width: ScreenUtil().setWidth(4)),
-                  Icon(Icons.public, color: Colors.grey, size: ScreenUtil().setSp(13)),
+                  Icon(
+                    Icons.public,
+                    color: Colors.grey,
+                    size: ScreenUtil().setSp(13),
+                  ),
                 ],
               ),
             ],
@@ -118,9 +136,11 @@ class NewsFeedCard extends StatelessWidget {
           child: Container(
             height: ScreenUtil().setHeight(32),
             alignment: Alignment.centerLeft,
-            padding: EdgeInsets.symmetric(horizontal: ScreenUtil().setWidth(12)),
+            padding: EdgeInsets.symmetric(
+              horizontal: ScreenUtil().setWidth(12),
+            ),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F2F5),
+              color: APP_BACKGROUND,
               borderRadius: BorderRadius.circular(ScreenUtil().setSp(16)),
             ),
             child: CustomText(
@@ -179,7 +199,7 @@ class _MissingImage extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          const Placeholder(color: FB_LIGHT_PRIMARY, strokeWidth: 1.5),
+          const Placeholder(color: APP_LIGHT_PRIMARY, strokeWidth: 1.5),
           Container(
             padding: EdgeInsets.symmetric(
               horizontal: ScreenUtil().setWidth(10),
@@ -189,7 +209,7 @@ class _MissingImage extends StatelessWidget {
             child: CustomText(
               text: 'Image not available',
               fontSize: ScreenUtil().setSp(12),
-              color: FB_DARK_PRIMARY,
+              color: APP_DARK_PRIMARY,
             ),
           ),
         ],

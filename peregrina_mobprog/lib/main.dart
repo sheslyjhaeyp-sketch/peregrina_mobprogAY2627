@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/newsfeed_screen.dart';
+import 'screens/notification_screen.dart';
+import 'constants.dart';
 
-void main() => runApp(const PeregrinaFacebook());
+void main() => runApp(const TambayanApp());
 
-class PeregrinaFacebook extends StatelessWidget {
-  const PeregrinaFacebook({super.key});
+class TambayanApp extends StatelessWidget {
+  const TambayanApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +20,13 @@ class PeregrinaFacebook extends StatelessWidget {
       builder: (_, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Facebook Replication',
+          title: APP_NAME,
+          theme: ThemeData(colorSchemeSeed: APP_PRIMARY),
           initialRoute: '/home',
           routes: {
             '/home': (context) => const HomeScreen(),
             '/newsfeed': (context) => const NewsFeedScreen(),
+            '/notifications': (context) => const NotificationScreen(),
           },
         );
       },

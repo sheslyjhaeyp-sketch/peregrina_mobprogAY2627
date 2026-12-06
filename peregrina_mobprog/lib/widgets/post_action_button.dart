@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../constants.dart';
 import 'custom_text.dart';
 
@@ -22,16 +23,24 @@ class PostActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = highlighted ? FB_PRIMARY : Colors.black54;
+    final color = highlighted ? APP_ACCENT : Colors.black54;
     return Expanded(
       child: TextButton.icon(
         onPressed: onPressed,
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.symmetric(horizontal: ScreenUtil().setWidth(4)),
+        ),
         icon: Icon(icon, color: color, size: ScreenUtil().setSp(18)),
-        label: CustomText(
-          text: label,
-          fontSize: ScreenUtil().setSp(12),
-          color: color,
-          fontWeight: highlighted ? FontWeight.bold : FontWeight.normal,
+        // scaleDown: a long label like "Comment (37)" shrinks a little
+        // instead of wrapping onto a second line.
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: CustomText(
+            text: label,
+            fontSize: ScreenUtil().setSp(12),
+            color: color,
+            fontWeight: highlighted ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
       ),
     );

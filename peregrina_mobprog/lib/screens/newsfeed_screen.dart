@@ -1,52 +1,35 @@
 import 'package:material_ui/material_ui.dart';
-import '../constants.dart';
+
+import '../models/post.dart';
 import '../widgets/newsfeed_card.dart';
 
 class NewsFeedScreen extends StatelessWidget {
-  const NewsFeedScreen({super.key});
+  const NewsFeedScreen({super.key, this.posts});
+
+  /// Which posts to show. Defaults to the whole feed; the Profile tab
+  /// passes only the current user's posts.
+  final List<Post>? posts;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      children: const [
-        // 1. Text only, with a profile photo
-        NewsFeedCard(
-          userName: 'Bea Villanueva',
-          postContent: 'Group study at the library later, 4 PM. Bring snacks!',
-          date: 'November 20',
-          numOfLikes: 42,
-          avatarPath: 'assets/images/avatar_bea.jpg',
-        ),
-        // 2. Post with a photo
-        NewsFeedCard(
-          userName: 'Carlo Mendoza',
-          postContent: 'Early paddle before the long drive home. Worth waking up at 5.',
-          date: 'November 18',
-          numOfLikes: 128,
-          hasImage: true,
-          imagePath: 'assets/images/post_lake.jpg',
-          avatarPath: 'assets/images/avatar_carlo.jpg',
-        ),
-        // 3. Another photo post
-        NewsFeedCard(
-          userName: 'Mochi the Lab',
-          postContent: 'Tita is making sinigang today. I am supervising.',
-          date: 'November 17',
-          numOfLikes: 305,
-          hasImage: true,
-          imagePath: 'assets/images/post_veggies.jpg',
-          avatarPath: 'assets/images/avatar_mochi.jpg',
-        ),
-        // 4. No profile photo -> initials (Enhancement 2)
-        //    hasImage is true but there is no file -> Placeholder (Enhancement 1)
-        NewsFeedCard(
-          userName: CURRENT_USER,
-          postContent: 'Photos from the weekend coming soon!',
-          date: 'November 23',
-          numOfLikes: 7,
-          hasImage: true,
-        ),
-      ],
+    final feed = posts ?? samplePosts;
+    // Enhancement 1: the cards are built from data, one per Post.
+    // ListView.builder creates cards lazily as they scroll into view.
+    return ListView.builder(
+      itemCount: feed.length,
+      itemBuilder: (context, index) {
+        final p = feed[index];
+        return NewsFeedCard(
+          userName: p.userName,
+          postContent: p.content,
+          date: formatPostDate(p.date),
+          numOfLikes: p.numOfLikes,
+          numOfComments: p.numOfComments,
+          hasImage: p.hasImage,
+          imagePath: p.imagePath,
+          avatarPath: p.avatarPath,
+        );
+      },
     );
   }
 }

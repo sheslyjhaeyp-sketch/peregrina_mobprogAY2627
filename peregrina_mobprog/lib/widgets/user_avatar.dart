@@ -18,7 +18,7 @@ class UserAvatar extends StatelessWidget {
   final double size; // diameter
 
   static const List<Color> _palette = [
-    Color(0xFF1877F2),
+    Color(0xFF0F766E),
     Color(0xFF42B72A),
     Color(0xFFF7B928),
     Color(0xFFE4405F),
@@ -33,7 +33,8 @@ class UserAvatar extends StatelessWidget {
     return (first + last).toUpperCase();
   }
 
-  Color get _color => _palette[name.codeUnits.fold(0, (a, b) => a + b) % _palette.length];
+  Color get _color =>
+      _palette[name.codeUnits.fold(0, (a, b) => a + b) % _palette.length];
 
   @override
   Widget build(BuildContext context) {
