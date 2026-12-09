@@ -4,7 +4,11 @@ import 'package:peregrina_mobprog/constants.dart';
 import 'package:peregrina_mobprog/main.dart';
 import 'package:peregrina_mobprog/models/notification_item.dart';
 import 'package:peregrina_mobprog/models/post.dart';
-import 'package:peregrina_mobprog/widgets/notification.dart' as notif;
+import 'package:peregrina_mobprog/models/profile.dart';
+import 'package:peregrina_mobprog/widgets/app_image.dart';
+import 'package:peregrina_mobprog/widgets/custom_info.dart';
+import 'package:peregrina_mobprog/widgets/post_card.dart';
+import 'package:peregrina_mobprog/widgets/user_avatar.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(412, 892);
@@ -15,18 +19,18 @@ Future<void> _pumpApp(WidgetTester tester) async {
 }
 
 void main() {
-  test('there are 10 posts and 20 notifications', () {
-    expect(samplePosts.length, 10);
+  test('there are at least 10 posts and 20 notifications', () {
+    expect(samplePosts.length, greaterThanOrEqualTo(10));
     expect(buildSampleNotifications().length, 20);
   });
 
   test('posts mix photos, placeholders and text-only', () {
     expect(
-      samplePosts.where((p) => p.hasImage && p.imagePath != null),
+      samplePosts.where((p) => p.hasImage && hasImageUrl(p.imageUrl)),
       isNotEmpty,
     );
     expect(
-      samplePosts.where((p) => p.hasImage && p.imagePath == null),
+      samplePosts.where((p) => p.hasImage && !hasImageUrl(p.imageUrl)),
       isNotEmpty,
     );
     expect(samplePosts.where((p) => !p.hasImage), isNotEmpty);
@@ -61,7 +65,7 @@ void main() {
     for (final (icon, expected) in [
       (Icons.people, 'Friends'),
       (Icons.notifications, 'Notifications'),
-      (Icons.person, 'Profile'),
+      (Icons.person, CURRENT_USER),
       (Icons.home, APP_NAME),
     ]) {
       await tester.tap(
@@ -105,7 +109,7 @@ void main() {
       final unread = buildSampleNotifications().where((n) => !n.isRead).length;
       expect(find.text('$unread new'), findsOneWidget);
 
-      await tester.tap(find.byType(notif.Notification).first);
+      await tester.tap(find.byType(CustomInformation).first);
       await tester.pumpAndSettle();
       expect(find.text('${unread - 1} new'), findsOneWidget);
 
@@ -114,4 +118,110 @@ void main() {
       expect(find.text('All caught up'), findsOneWidget);
     },
   );
+
+  // ------------------------------------------------------------ Lab 3A
+
+  test('asset vs network detection and empty values', () {
+    expect(isNetworkUrl('https://picsum.photos/id/0/200/200'), isTrue);
+    expect(isNetworkUrl('assets/images/post_lake.jpg'), isFalse);
+    expect(hasImageUrl(''), isFalse);
+    expect(hasImageUrl('   '), isFalse);
+    expect(hasImageUrl(null), isFalse);
+    expect(imageProviderFor('https://x.y/a.jpg'), isA<NetworkImage>());
+    expect(imageProviderFor('assets/images/post_lake.jpg'), isA<AssetImage>());
+    expect(imageProviderFor(''), isNull);
+  });
+
+  test('formatCount', () {
+    expect(formatCount(312), '312');
+    expect(formatCount(1284), '1.3K');
+    expect(formatCount(1000), '1K');
+    expect(formatCount(2500000), '2.5M');
+  });
+
+  test('data uses asset, network and empty image values', () {
+    final urls = [
+      for (final p in samplePosts) ...[p.imageUrl, p.profileImageUrl],
+      for (final n in buildSampleNotifications()) n.imageUrl,
+    ];
+    expect(urls.whereType<String>().where(isNetworkUrl), isNotEmpty);
+    expect(
+      urls.whereType<String>().where((u) => u.startsWith('assets/')),
+      isNotEmpty,
+    );
+    expect(urls.where((u) => u == ''), isNotEmpty);
+  });
+
+  testWidgets('empty or broken images fall back instead of crashing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Column(
+          children: [
+            SizedBox(
+              height: 50,
+              child: AppImage(url: '', fallback: Text('empty-fallback')),
+            ),
+            SizedBox(
+              height: 50,
+              child: AppImage(
+                url: 'assets/images/missing.jpg',
+                fallback: Text('asset-fallback'),
+              ),
+            ),
+            SizedBox(
+              height: 50,
+              child: AppImage(
+                url: 'https://example.invalid/nope.jpg',
+                fallback: Text('network-fallback'),
+              ),
+            ),
+            UserAvatar(name: '', imageUrl: ''),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('empty-fallback'), findsOneWidget);
+    expect(find.text('asset-fallback'), findsOneWidget);
+    expect(find.text('network-fallback'), findsOneWidget);
+    expect(find.text('?'), findsOneWidget); // empty name -> "?"
+  });
+
+  testWidgets('profile: name, counts, follow button and three tabs', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavigationBar),
+        matching: find.byIcon(Icons.person),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(CURRENT_USER), findsWidgets);
+    expect(find.text(formatCount(NUM_FOLLOWERS)), findsOneWidget);
+    expect(find.text(formatCount(NUM_FOLLOWING)), findsOneWidget);
+
+    // Posts tab reuses PostCard with only my posts.
+    expect(find.byType(PostCard), findsWidgets);
+
+    // Follow toggles to Following.
+    await tester.tap(find.text('Follow'));
+    await tester.pumpAndSettle();
+    expect(find.text('Following'), findsOneWidget);
+
+    // About tab reuses CustomInformation.
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.text(aboutMe.first.detail), findsOneWidget);
+    expect(find.byType(CustomInformation), findsNWidgets(aboutMe.length));
+
+    // Photos tab is a GridView.
+    await tester.tap(find.text('Photos'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+  });
 }

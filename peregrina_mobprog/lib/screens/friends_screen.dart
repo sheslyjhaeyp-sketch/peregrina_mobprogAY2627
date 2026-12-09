@@ -18,7 +18,7 @@ class FriendsScreen extends StatelessWidget {
     final friends = <String, String?>{};
     for (final p in samplePosts) {
       if (p.userName != CURRENT_USER) {
-        friends.putIfAbsent(p.userName, () => p.avatarPath);
+        friends.putIfAbsent(p.userName, () => p.profileImageUrl);
       }
     }
     final names = friends.keys.toList();
@@ -31,7 +31,7 @@ class FriendsScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final name = names[index];
           return ListTile(
-            leading: UserAvatar(name: name, imagePath: friends[name], size: 44),
+            leading: UserAvatar(name: name, imageUrl: friends[name], size: 44),
             title: CustomText(
               text: name,
               fontSize: ScreenUtil().setSp(14),

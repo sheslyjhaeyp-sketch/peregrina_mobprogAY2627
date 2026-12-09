@@ -1,7 +1,11 @@
 import '../constants.dart';
 
-/// Enhancement 1: one post's data. The newsfeed builds a card from each
-/// Post instead of hard-coding ten NewsFeedCard widgets.
+/// One post's data. The newsfeed and the Profile screen build a PostCard
+/// from each Post instead of hard-coding the cards.
+///
+/// Lab 3A: [imageUrl] and [profileImageUrl] take either an asset path
+/// ('assets/images/...') or a network URL ('https://...').
+/// Empty ('') or broken values fall back to a placeholder / initials.
 class Post {
   const Post({
     required this.userName,
@@ -10,8 +14,8 @@ class Post {
     this.numOfLikes = 0,
     this.numOfComments = 0,
     this.hasImage = false,
-    this.imagePath,
-    this.avatarPath,
+    this.imageUrl,
+    this.profileImageUrl,
   });
 
   final String userName;
@@ -20,11 +24,11 @@ class Post {
   final int numOfLikes;
   final int numOfComments;
 
-  /// true = the post has a photo area. If [imagePath] is null (or the file
-  /// is missing) the card shows a Placeholder there instead.
+  /// true = the post has a photo area. If [imageUrl] is null, empty or fails
+  /// to load, the card shows a Placeholder there instead.
   final bool hasImage;
-  final String? imagePath;
-  final String? avatarPath;
+  final String? imageUrl;
+  final String? profileImageUrl;
 }
 
 const List<String> _months = [
@@ -52,16 +56,27 @@ String formatPostDate(DateTime d, {DateTime? now}) {
   return '${_months[d.month - 1]} ${d.day}$year at $hour:$minute $amPm';
 }
 
-/// General Enhancement: 10 posts. A mix of photo posts, posts whose photo
+/// General Enhancement (Lab 2A): 10+ posts. A mix of photo posts, posts whose photo
 /// is missing (placeholder), and text-only posts.
 final List<Post> samplePosts = [
+  Post(
+    userName: CURRENT_USER,
+    content:
+        'Lab Activity 3A: building my profile page with tabs and a photo grid.',
+    date: DateTime(2026, 12, 9, 10, 15),
+    numOfLikes: 31,
+    numOfComments: 8,
+    hasImage: true,
+    imageUrl: 'https://picsum.photos/id/0/800/500', // network photo
+    profileImageUrl: PROFILE_PHOTO,
+  ),
   Post(
     userName: 'Bea Villanueva',
     content: 'Group study at the library later, 4 PM. Bring snacks!',
     date: DateTime(2026, 12, 7, 9, 30),
     numOfLikes: 42,
     numOfComments: 6,
-    avatarPath: 'assets/images/avatar_bea.jpg',
+    profileImageUrl: 'assets/images/avatar_bea.jpg',
   ),
   Post(
     userName: 'Carlo Mendoza',
@@ -70,8 +85,8 @@ final List<Post> samplePosts = [
     numOfLikes: 128,
     numOfComments: 14,
     hasImage: true,
-    imagePath: 'assets/images/post_lake.jpg',
-    avatarPath: 'assets/images/avatar_carlo.jpg',
+    imageUrl: 'assets/images/post_lake.jpg',
+    profileImageUrl: 'assets/images/avatar_carlo.jpg',
   ),
   Post(
     userName: 'Mochi the Lab',
@@ -80,8 +95,8 @@ final List<Post> samplePosts = [
     numOfLikes: 305,
     numOfComments: 37,
     hasImage: true,
-    imagePath: 'assets/images/post_veggies.jpg',
-    avatarPath: 'assets/images/avatar_mochi.jpg',
+    imageUrl: 'assets/images/post_veggies.jpg',
+    profileImageUrl: 'assets/images/avatar_mochi.jpg',
   ),
   Post(
     userName: CURRENT_USER,
@@ -89,7 +104,9 @@ final List<Post> samplePosts = [
     date: DateTime(2026, 12, 4, 20, 5),
     numOfLikes: 7,
     numOfComments: 2,
-    hasImage: true, // no file yet -> placeholder
+    hasImage: true,
+    imageUrl: '', // empty value -> placeholder (fallback)
+    profileImageUrl: PROFILE_PHOTO,
   ),
   Post(
     userName: 'Joaquin Reyes',
@@ -97,6 +114,7 @@ final List<Post> samplePosts = [
     date: DateTime(2026, 12, 3, 15, 20),
     numOfLikes: 89,
     numOfComments: 21,
+    profileImageUrl: 'https://picsum.photos/id/237/200/200', // network avatar
   ),
   Post(
     userName: 'Lia Santos',
@@ -104,7 +122,9 @@ final List<Post> samplePosts = [
     date: DateTime(2026, 12, 1, 13, 0),
     numOfLikes: 56,
     numOfComments: 4,
-    hasImage: true, // placeholder
+    hasImage: true,
+    // broken network URL -> placeholder (fallback)
+    imageUrl: 'https://picsum.photos/id/this-photo-does-not-exist.jpg',
   ),
   Post(
     userName: 'Paolo Cruz',
@@ -112,6 +132,7 @@ final List<Post> samplePosts = [
     date: DateTime(2026, 11, 29, 22, 41),
     numOfLikes: 12,
     numOfComments: 9,
+    profileImageUrl: '', // empty -> initials (fallback)
   ),
   Post(
     userName: 'Carlo Mendoza',
@@ -120,8 +141,8 @@ final List<Post> samplePosts = [
     numOfLikes: 74,
     numOfComments: 3,
     hasImage: true,
-    imagePath: 'assets/images/post_lake.jpg',
-    avatarPath: 'assets/images/avatar_carlo.jpg',
+    imageUrl: 'assets/images/post_lake.jpg',
+    profileImageUrl: 'assets/images/avatar_carlo.jpg',
   ),
   Post(
     userName: CURRENT_USER,
@@ -129,6 +150,7 @@ final List<Post> samplePosts = [
     date: DateTime(2026, 11, 25, 18, 30),
     numOfLikes: 23,
     numOfComments: 5,
+    profileImageUrl: PROFILE_PHOTO,
   ),
   Post(
     userName: 'Bea Villanueva',
@@ -137,6 +159,6 @@ final List<Post> samplePosts = [
     numOfLikes: 150,
     numOfComments: 18,
     hasImage: true, // placeholder
-    avatarPath: 'assets/images/avatar_bea.jpg',
+    profileImageUrl: 'assets/images/avatar_bea.jpg',
   ),
 ];

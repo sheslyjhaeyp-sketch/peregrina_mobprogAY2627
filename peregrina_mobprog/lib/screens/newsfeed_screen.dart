@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/post.dart';
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 class NewsFeedScreen extends StatelessWidget {
   const NewsFeedScreen({super.key, this.posts});
@@ -19,15 +19,15 @@ class NewsFeedScreen extends StatelessWidget {
       itemCount: feed.length,
       itemBuilder: (context, index) {
         final p = feed[index];
-        return NewsFeedCard(
+        return PostCard(
           userName: p.userName,
           postContent: p.content,
           date: formatPostDate(p.date),
           numOfLikes: p.numOfLikes,
           numOfComments: p.numOfComments,
           hasImage: p.hasImage,
-          imagePath: p.imagePath,
-          avatarPath: p.avatarPath,
+          imageUrl: p.imageUrl,
+          profileImageUrl: p.profileImageUrl,
         );
       },
     );

@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants.dart';
+import 'app_image.dart';
 import 'custom_text.dart';
 import 'post_action_button.dart';
 import 'user_avatar.dart';
 
-class NewsFeedCard extends StatelessWidget {
-  const NewsFeedCard({
+/// Lab 3A: renamed from NewsFeedCard. Used by the newsfeed AND reused on the
+/// Profile screen's Posts tab (Enhancement 3).
+class PostCard extends StatelessWidget {
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
@@ -15,8 +18,8 @@ class NewsFeedCard extends StatelessWidget {
     this.numOfLikes = 0,
     this.numOfComments = 0,
     this.hasImage = false,
-    this.imagePath,
-    this.avatarPath,
+    this.imageUrl,
+    this.profileImageUrl,
   });
 
   final String userName;
@@ -25,8 +28,9 @@ class NewsFeedCard extends StatelessWidget {
   final int numOfLikes;
   final int numOfComments;
   final bool hasImage;
-  final String? imagePath; // the post's photo (optional)
-  final String? avatarPath; // the user's profile photo (optional)
+  // Both accept an asset path or a network URL (Lab 3A Enhancement 1).
+  final String? imageUrl; // the post's photo (optional)
+  final String? profileImageUrl; // the user's profile photo (optional)
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,8 @@ class NewsFeedCard extends StatelessWidget {
             SizedBox(height: ScreenUtil().setHeight(8)),
 
             // The image area is only added when the post has an image.
-            if (hasImage) PostImage(imagePath: imagePath),
+            if (hasImage || hasImageUrl(imageUrl))
+              PostImage(imageUrl: imageUrl),
 
             const Divider(height: 1),
             // Enhancement 3: reusable action buttons
@@ -89,7 +94,7 @@ class NewsFeedCard extends StatelessWidget {
   Widget _header() {
     return Row(
       children: [
-        UserAvatar(name: userName, imagePath: avatarPath),
+        UserAvatar(name: userName, imageUrl: profileImageUrl),
         SizedBox(width: ScreenUtil().setWidth(10)),
         Expanded(
           child: Column(
@@ -130,7 +135,7 @@ class NewsFeedCard extends StatelessWidget {
   Widget _commentBox() {
     return Row(
       children: [
-        const UserAvatar(name: CURRENT_USER, size: 30),
+        const UserAvatar(name: CURRENT_USER, imageUrl: PROFILE_PHOTO, size: 30),
         SizedBox(width: ScreenUtil().setWidth(8)),
         Expanded(
           child: Container(
@@ -155,13 +160,12 @@ class NewsFeedCard extends StatelessWidget {
   }
 }
 
-/// Shows the post's photo. If the post should have a photo but there is
-/// no file (no path, or the path is wrong), it shows a Placeholder
-/// with a short note instead (Enhancement 1).
+/// Shows the post's photo from an asset or a network URL. If the value is
+/// empty or the image fails to load, it shows a Placeholder instead.
 class PostImage extends StatelessWidget {
-  const PostImage({super.key, this.imagePath});
+  const PostImage({super.key, this.imageUrl});
 
-  final String? imagePath;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -172,15 +176,12 @@ class PostImage extends StatelessWidget {
       padding: EdgeInsets.only(bottom: ScreenUtil().setHeight(8)),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
-        child: imagePath == null
-            ? missing
-            : Image.asset(
-                imagePath!,
-                height: height,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => missing,
-              ),
+        child: AppImage(
+          url: imageUrl,
+          height: height,
+          width: double.infinity,
+          fallback: missing,
+        ),
       ),
     );
   }

@@ -1,20 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Enhancement 2: profile picture.
-/// Shows the user's photo when [imagePath] is set. If there is no photo,
-/// it shows the user's initials on a background color picked from their
-/// name, so each person keeps the same color everywhere in the feed.
+import 'app_image.dart';
+
+/// Profile picture.
+/// Shows the user's photo when [imageUrl] is set (an asset path or a network
+/// URL). If it is empty or fails to load, the user's initials show instead,
+/// on a color picked from their name so each person keeps the same color.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
     required this.name,
-    this.imagePath,
+    this.imageUrl,
     this.size = 40,
   });
 
   final String name;
-  final String? imagePath;
+  final String? imageUrl;
   final double size; // diameter
 
   static const List<Color> _palette = [
@@ -27,7 +29,12 @@ class UserAvatar extends StatelessWidget {
   ];
 
   String get _initials {
-    final words = name.trim().split(RegExp(r'[\s-]+'));
+    final words = name
+        .trim()
+        .split(RegExp(r'[\s-]+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return '?'; // fallback for an empty name
     final first = words.first[0];
     final last = words.length > 1 ? words.last[0] : '';
     return (first + last).toUpperCase();
@@ -42,7 +49,9 @@ class UserAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: d / 2,
       backgroundColor: _color,
-      foregroundImage: imagePath == null ? null : AssetImage(imagePath!),
+      // Painted over the initials; if it fails to load, the initials show.
+      foregroundImage: imageProviderFor(imageUrl),
+      onForegroundImageError: hasImageUrl(imageUrl) ? (_, _) {} : null,
       child: Text(
         _initials,
         style: TextStyle(

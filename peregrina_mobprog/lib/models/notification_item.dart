@@ -32,7 +32,7 @@ class NotificationItem {
     required this.description,
     required this.time,
     required this.type,
-    this.avatarPath,
+    this.imageUrl,
     this.isRead = false,
   });
 
@@ -41,7 +41,7 @@ class NotificationItem {
   final String description;
   final String time;
   final NotificationType type;
-  final String? avatarPath;
+  final String? imageUrl;
   bool isRead; // changes when the user taps it
 }
 
@@ -53,7 +53,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'reacted to your comment on',
     time: '5m',
     type: NotificationType.like,
-    avatarPath: 'assets/images/avatar_bea.jpg',
+    imageUrl: 'assets/images/avatar_bea.jpg',
   ),
   NotificationItem(
     name: 'Carlo Mendoza',
@@ -61,7 +61,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'commented on your post',
     time: '18m',
     type: NotificationType.comment,
-    avatarPath: 'assets/images/avatar_carlo.jpg',
+    imageUrl: 'assets/images/avatar_carlo.jpg',
   ),
   NotificationItem(
     name: 'Mochi the Lab',
@@ -69,10 +69,11 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'liked your post',
     time: '42m',
     type: NotificationType.like,
-    avatarPath: 'assets/images/avatar_mochi.jpg',
+    imageUrl: 'assets/images/avatar_mochi.jpg',
   ),
   NotificationItem(
     name: 'Joaquin Reyes',
+    imageUrl: 'https://picsum.photos/id/237/200/200',
     post: 'Driving test',
     description: 'tagged you in a post',
     time: '1h',
@@ -80,6 +81,7 @@ List<NotificationItem> buildSampleNotifications() => [
   ),
   NotificationItem(
     name: 'Lia Santos',
+    imageUrl: 'https://picsum.photos/id/broken.jpg',
     post: 'Friend request',
     description: 'sent you a friend request',
     time: '2h',
@@ -98,7 +100,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'liked your post',
     time: '4h',
     type: NotificationType.like,
-    avatarPath: 'assets/images/avatar_bea.jpg',
+    imageUrl: 'assets/images/avatar_bea.jpg',
   ),
   NotificationItem(
     name: 'Andrea Lim',
@@ -113,7 +115,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'commented: "Teach me pls"',
     time: '8h',
     type: NotificationType.comment,
-    avatarPath: 'assets/images/avatar_carlo.jpg',
+    imageUrl: 'assets/images/avatar_carlo.jpg',
     isRead: true,
   ),
   NotificationItem(
@@ -126,6 +128,7 @@ List<NotificationItem> buildSampleNotifications() => [
   ),
   NotificationItem(
     name: 'Lia Santos',
+    imageUrl: 'https://picsum.photos/id/broken.jpg',
     post: 'New mural at the barangay hall',
     description: 'tagged you in a photo',
     time: '1d',
@@ -134,6 +137,7 @@ List<NotificationItem> buildSampleNotifications() => [
   ),
   NotificationItem(
     name: 'Joaquin Reyes',
+    imageUrl: 'https://picsum.photos/id/237/200/200',
     post: 'Photos from the weekend',
     description: 'liked your post',
     time: '1d',
@@ -154,7 +158,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'shared a post you might like',
     time: '2d',
     type: NotificationType.share,
-    avatarPath: 'assets/images/avatar_mochi.jpg',
+    imageUrl: 'assets/images/avatar_mochi.jpg',
     isRead: true,
   ),
   NotificationItem(
@@ -163,7 +167,7 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'tagged you in a memory',
     time: '3d',
     type: NotificationType.tag,
-    avatarPath: 'assets/images/avatar_bea.jpg',
+    imageUrl: 'assets/images/avatar_bea.jpg',
     isRead: true,
   ),
   NotificationItem(
@@ -180,11 +184,12 @@ List<NotificationItem> buildSampleNotifications() => [
     description: 'replied to your comment on',
     time: '4d',
     type: NotificationType.comment,
-    avatarPath: 'assets/images/avatar_carlo.jpg',
+    imageUrl: 'assets/images/avatar_carlo.jpg',
     isRead: true,
   ),
   NotificationItem(
     name: 'Joaquin Reyes',
+    imageUrl: 'https://picsum.photos/id/237/200/200',
     post: 'Lab Activity 2A done',
     description: 'reacted to your post',
     time: '5d',
@@ -193,6 +198,7 @@ List<NotificationItem> buildSampleNotifications() => [
   ),
   NotificationItem(
     name: 'Lia Santos',
+    imageUrl: 'https://picsum.photos/id/broken.jpg',
     post: 'Photos from the weekend',
     description: 'shared your post',
     time: '6d',

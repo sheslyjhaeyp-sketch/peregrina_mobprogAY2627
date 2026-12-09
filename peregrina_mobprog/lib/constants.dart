@@ -24,3 +24,9 @@ const Color APP_TEXT_COLOR_WHITE = Color(
 
 // The signed-in user (shown in the "Write a comment..." row and Profile tab).
 const String CURRENT_USER = 'Shesly-Jhaey Peregrina';
+
+// Lab 3A: the signed-in user's profile pictures. Each accepts an asset path or
+// a network URL. If the file/URL is missing or empty, the app falls back to
+// the user's initials (profile photo) or a plain teal banner (cover photo).
+const String PROFILE_PHOTO = 'assets/images/me.jpg';
+const String COVER_PHOTO = 'https://picsum.photos/id/1015/1000/500';

@@ -15,10 +15,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-/// One tab: its AppBar title, its icon and its page.
+/// One tab: its AppBar title, its nav label, its icon and its page.
 class _Tab {
-  const _Tab(this.title, this.icon, this.page);
+  const _Tab(this.title, this.label, this.icon, this.page);
   final String title;
+  final String label;
   final IconData icon;
   final Widget page;
 }
@@ -29,10 +30,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Enhancement 3: more BottomNavigationBarItems. Adding a tab is one line.
   static const List<_Tab> _tabs = [
-    _Tab(APP_NAME, Icons.home, NewsFeedScreen()),
-    _Tab('Friends', Icons.people, FriendsScreen()),
-    _Tab('Notifications', Icons.notifications, NotificationScreen()),
-    _Tab('Profile', Icons.person, ProfileScreen()),
+    _Tab(APP_NAME, 'Home', Icons.home, NewsFeedScreen()),
+    _Tab('Friends', 'Friends', Icons.people, FriendsScreen()),
+    _Tab(
+      'Notifications',
+      'Notifications',
+      Icons.notifications,
+      NotificationScreen(),
+    ),
+    // Lab 3A Enhancement 1: the Profile tab's AppBar shows my name.
+    _Tab(CURRENT_USER, 'Profile', Icons.person, ProfileScreen()),
   ];
 
   @override
@@ -89,10 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: _onTappedBar,
         items: [
           for (final t in _tabs)
-            BottomNavigationBarItem(
-              icon: Icon(t.icon),
-              label: t == _tabs.first ? 'Home' : t.title,
-            ),
+            BottomNavigationBarItem(icon: Icon(t.icon), label: t.label),
         ],
       ),
     );
