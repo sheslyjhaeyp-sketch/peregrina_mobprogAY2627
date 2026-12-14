@@ -206,6 +206,7 @@ screen.
 | Requirement | How it was done |
 |---|---|
 | New file | `screens/detail_screen.dart`: shows one post on its own page (photo, name, date, text, Like / Comment / Share) |
+| Materials | `provider` package installed (`flutter pub add provider`) and `assets/fonts/` folder added to match the design pattern |
 | Revision | `notification.dart` → `custom_info.dart` with the class `CustomInformation` (done in Lab 3A, kept) |
 | Enhancement 1: clickable PostCard | The whole `PostCard` is wrapped in an `InkWell`. Tapping it pushes `DetailScreen` with `Navigator.push` and passes the post's values. The newsfeed and the Profile's Posts tab both get this because they use the same card |
 | Enhancement 2: notification picture | `CustomInformation` shows the person's photo (asset or network). If there is no photo or it fails to load, it shows a person icon on grey (`UserAvatar(fallbackIcon: Icons.person)`). Tapping a notification also marks it read and opens `DetailScreen` |
