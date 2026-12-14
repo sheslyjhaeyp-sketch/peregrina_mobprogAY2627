@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants.dart';
+import '../screens/detail_screen.dart';
 import 'app_image.dart';
 import 'custom_text.dart';
 import 'post_action_button.dart';
@@ -9,6 +10,9 @@ import 'user_avatar.dart';
 
 /// Lab 3A: renamed from NewsFeedCard. Used by the newsfeed AND reused on the
 /// Profile screen's Posts tab (Enhancement 3).
+///
+/// Lab 4A Enhancement 1: tapping the card opens the post in DetailScreen,
+/// the same way tapping a notification does.
 class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
@@ -45,47 +49,69 @@ class PostCard extends StatelessWidget {
         horizontal: ScreenUtil().setWidth(8),
         vertical: ScreenUtil().setHeight(5),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(ScreenUtil().setSp(10)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _header(),
-            SizedBox(height: ScreenUtil().setHeight(8)),
-            CustomText(
-              text: postContent,
-              fontSize: ScreenUtil().setSp(13),
-              color: Colors.black87,
-            ),
-            SizedBox(height: ScreenUtil().setHeight(8)),
+      // antiAlias keeps the tap ripple inside the rounded corners.
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openDetail(context),
+        child: Padding(
+          padding: EdgeInsets.all(ScreenUtil().setSp(10)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _header(),
+              SizedBox(height: ScreenUtil().setHeight(8)),
+              CustomText(
+                text: postContent,
+                fontSize: ScreenUtil().setSp(13),
+                color: Colors.black87,
+              ),
+              SizedBox(height: ScreenUtil().setHeight(8)),
 
-            // The image area is only added when the post has an image.
-            if (hasImage || hasImageUrl(imageUrl))
-              PostImage(imageUrl: imageUrl),
+              // The image area is only added when the post has an image.
+              if (hasImage || hasImageUrl(imageUrl))
+                PostImage(imageUrl: imageUrl),
 
-            const Divider(height: 1),
-            // Enhancement 3: reusable action buttons
-            Row(
-              children: [
-                LikeButton(likes: numOfLikes),
-                PostActionButton(
-                  icon: Icons.chat_bubble_outline,
-                  label: numOfComments == 0
-                      ? 'Comment'
-                      : 'Comment ($numOfComments)',
-                  onPressed: () => showComingSoon(context, 'Commenting'),
-                ),
-                PostActionButton(
-                  icon: Icons.reply,
-                  label: 'Share',
-                  onPressed: () => showComingSoon(context, 'Sharing'),
-                ),
-              ],
-            ),
-            const Divider(height: 1),
-            SizedBox(height: ScreenUtil().setHeight(8)),
-            _commentBox(),
-          ],
+              const Divider(height: 1),
+              // Enhancement 3: reusable action buttons
+              Row(
+                children: [
+                  LikeButton(likes: numOfLikes),
+                  PostActionButton(
+                    icon: Icons.chat_bubble_outline,
+                    label: numOfComments == 0
+                        ? 'Comment'
+                        : 'Comment ($numOfComments)',
+                    onPressed: () => showComingSoon(context, 'Commenting'),
+                  ),
+                  PostActionButton(
+                    icon: Icons.reply,
+                    label: 'Share',
+                    onPressed: () => showComingSoon(context, 'Sharing'),
+                  ),
+                ],
+              ),
+              const Divider(height: 1),
+              SizedBox(height: ScreenUtil().setHeight(8)),
+              _commentBox(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openDetail(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(
+          userName: userName,
+          postContent: postContent,
+          date: date,
+          numOfLikes: numOfLikes,
+          hasImage: hasImage,
+          imageUrl: imageUrl,
+          profileImageUrl: profileImageUrl,
         ),
       ),
     );
@@ -170,7 +196,7 @@ class PostImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = ScreenUtil().setHeight(220);
-    final missing = _MissingImage(height: height);
+    final missing = MissingImage(height: height);
 
     return Padding(
       padding: EdgeInsets.only(bottom: ScreenUtil().setHeight(8)),
@@ -187,8 +213,10 @@ class PostImage extends StatelessWidget {
   }
 }
 
-class _MissingImage extends StatelessWidget {
-  const _MissingImage({required this.height});
+/// Placeholder for a photo that is missing or failed to load.
+/// Also used by DetailScreen.
+class MissingImage extends StatelessWidget {
+  const MissingImage({super.key, required this.height});
 
   final double height;
 

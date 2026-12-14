@@ -5,6 +5,7 @@ import 'package:peregrina_mobprog/main.dart';
 import 'package:peregrina_mobprog/models/notification_item.dart';
 import 'package:peregrina_mobprog/models/post.dart';
 import 'package:peregrina_mobprog/models/profile.dart';
+import 'package:peregrina_mobprog/screens/detail_screen.dart';
 import 'package:peregrina_mobprog/widgets/app_image.dart';
 import 'package:peregrina_mobprog/widgets/custom_info.dart';
 import 'package:peregrina_mobprog/widgets/post_card.dart';
@@ -109,7 +110,11 @@ void main() {
       final unread = buildSampleNotifications().where((n) => !n.isRead).length;
       expect(find.text('$unread new'), findsOneWidget);
 
+      // Lab 4A: the tap also opens DetailScreen; go back to the list.
       await tester.tap(find.byType(CustomInformation).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DetailScreen), findsOneWidget);
+      await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('${unread - 1} new'), findsOneWidget);
 
@@ -223,5 +228,89 @@ void main() {
     await tester.tap(find.text('Photos'));
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
+  });
+
+  // ------------------------------------------------------------ Lab 4A
+
+  testWidgets('Enh 1 + 3: tapping a PostCard opens DetailScreen; likes go up', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    final post = samplePosts.first;
+
+    await tester.tap(find.text(post.content).first);
+    await tester.pumpAndSettle();
+    final detail = find.byType(DetailScreen);
+    expect(detail, findsOneWidget);
+    expect(
+      find.descendant(of: detail, matching: find.text(post.content)),
+      findsOneWidget,
+    );
+
+    Finder likes(int n) =>
+        find.descendant(of: detail, matching: find.text('$n'));
+    expect(likes(post.numOfLikes), findsOneWidget);
+    for (var i = 1; i <= 3; i++) {
+      await tester.tap(likes(post.numOfLikes + i - 1));
+      await tester.pump();
+      expect(likes(post.numOfLikes + i), findsOneWidget);
+    }
+
+    // Back button returns to the newsfeed.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailScreen), findsNothing);
+  });
+
+  testWidgets('Enh 2: notifications show the photo, or a person icon', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavigationBar),
+        matching: find.byIcon(Icons.notifications),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final avatars = tester.widgetList<UserAvatar>(
+      find.descendant(
+        of: find.byType(CustomInformation),
+        matching: find.byType(UserAvatar),
+      ),
+    );
+    expect(avatars.every((a) => a.fallbackIcon == Icons.person), isTrue);
+    expect(avatars.where((a) => hasImageUrl(a.imageUrl)), isNotEmpty);
+    // Paolo Cruz has no photo -> person icon instead of initials.
+    expect(
+      find.descendant(
+        of: find.byType(CustomInformation),
+        matching: find.byIcon(Icons.person),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('DetailScreen with no photo and 0 likes shows "Like"', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute(
+        builder: (_) => const DetailScreen(
+          userName: 'Paolo Cruz',
+          postContent: 'Text only',
+          date: '3h',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Like'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    await tester.tap(find.text('Like'));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
   });
 }

@@ -13,11 +13,16 @@ class UserAvatar extends StatelessWidget {
     required this.name,
     this.imageUrl,
     this.size = 40,
+    this.fallbackIcon,
   });
 
   final String name;
   final String? imageUrl;
   final double size; // diameter
+
+  /// Lab 4A: when set, this icon shows instead of the initials if there is
+  /// no photo (the notifications use Icons.person).
+  final IconData? fallbackIcon;
 
   static const List<Color> _palette = [
     Color(0xFF0F766E),
@@ -48,18 +53,21 @@ class UserAvatar extends StatelessWidget {
     final d = ScreenUtil().setSp(size);
     return CircleAvatar(
       radius: d / 2,
-      backgroundColor: _color,
+      // Grey behind the person icon, like an empty profile picture.
+      backgroundColor: fallbackIcon != null ? Colors.grey.shade400 : _color,
       // Painted over the initials; if it fails to load, the initials show.
       foregroundImage: imageProviderFor(imageUrl),
       onForegroundImageError: hasImageUrl(imageUrl) ? (_, _) {} : null,
-      child: Text(
-        _initials,
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: d * 0.38,
-        ),
-      ),
+      child: fallbackIcon != null
+          ? Icon(fallbackIcon, color: Colors.white, size: d * 0.6)
+          : Text(
+              _initials,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: d * 0.38,
+              ),
+            ),
     );
   }
 }

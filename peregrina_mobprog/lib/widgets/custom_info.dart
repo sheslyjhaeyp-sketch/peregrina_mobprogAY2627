@@ -10,7 +10,8 @@ import 'user_avatar.dart';
 ///
 /// One reusable "info row": a picture on the left and three lines of text
 /// (name / post / description). It is used in two places:
-///  - the Notification screen (with a type badge, time and unread state)
+///  - the Notification screen (with a type badge, time and unread state);
+///    tapping one opens the post in DetailScreen (Lab 4A)
 ///  - the Profile screen's About tab (with an icon instead of a photo)
 ///
 /// The old name clashed with Flutter's own `Notification` class and needed
@@ -33,7 +34,8 @@ class CustomInformation extends StatelessWidget {
   final String post;
   final String description;
 
-  /// Asset path or network URL. Empty or broken -> the person's initials.
+  /// Lab 4A Enhancement 2: the picture is an image (asset path or network
+  /// URL). Empty or broken -> a person icon.
   final String? imageUrl;
 
   /// Shown instead of a photo when set (used by the About tab).
@@ -129,7 +131,12 @@ class CustomInformation extends StatelessWidget {
       );
     }
 
-    final avatar = UserAvatar(name: name, imageUrl: imageUrl, size: 50);
+    final avatar = UserAvatar(
+      name: name,
+      imageUrl: imageUrl,
+      size: 50,
+      fallbackIcon: Icons.person,
+    );
     if (type == null) return avatar;
 
     // Small badge in the corner showing what happened (like, comment...).

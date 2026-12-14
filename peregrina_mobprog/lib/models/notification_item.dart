@@ -34,6 +34,7 @@ class NotificationItem {
     required this.type,
     this.imageUrl,
     this.isRead = false,
+    this.numOfLikes = 0,
   });
 
   final String name;
@@ -43,6 +44,7 @@ class NotificationItem {
   final NotificationType type;
   final String? imageUrl;
   bool isRead; // changes when the user taps it
+  final int numOfLikes; // Lab 4A: shown on the DetailScreen
 }
 
 /// General Enhancement: 20 notifications.
@@ -52,6 +54,7 @@ List<NotificationItem> buildSampleNotifications() => [
     post: 'Group study at the library',
     description: 'reacted to your comment on',
     time: '5m',
+    numOfLikes: 12,
     type: NotificationType.like,
     imageUrl: 'assets/images/avatar_bea.jpg',
   ),
@@ -60,6 +63,7 @@ List<NotificationItem> buildSampleNotifications() => [
     post: 'Photos from the weekend',
     description: 'commented on your post',
     time: '18m',
+    numOfLikes: 34,
     type: NotificationType.comment,
     imageUrl: 'assets/images/avatar_carlo.jpg',
   ),
@@ -68,6 +72,7 @@ List<NotificationItem> buildSampleNotifications() => [
     post: 'Lab Activity 2A done',
     description: 'liked your post',
     time: '42m',
+    numOfLikes: 8,
     type: NotificationType.like,
     imageUrl: 'assets/images/avatar_mochi.jpg',
   ),
@@ -77,6 +82,7 @@ List<NotificationItem> buildSampleNotifications() => [
     post: 'Driving test',
     description: 'tagged you in a post',
     time: '1h',
+    numOfLikes: 57,
     type: NotificationType.tag,
   ),
   NotificationItem(

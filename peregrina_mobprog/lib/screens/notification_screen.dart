@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import '../models/notification_item.dart';
 import '../widgets/custom_text.dart';
+import 'detail_screen.dart';
 import '../widgets/custom_info.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -25,6 +26,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
         n.isRead = true;
       }
     });
+  }
+
+  /// Tapping a notification marks it read and opens the post it is about
+  /// (same DetailScreen a PostCard opens).
+  void _open(NotificationItem n) {
+    setState(() => n.isRead = true);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(
+          userName: n.name,
+          postContent: n.post,
+          date: n.time,
+          numOfLikes: n.numOfLikes,
+          profileImageUrl: n.imageUrl,
+        ),
+      ),
+    );
   }
 
   @override
@@ -52,7 +71,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   type: n.type,
                   imageUrl: n.imageUrl,
                   isRead: n.isRead,
-                  onTap: () => setState(() => n.isRead = true),
+                  onTap: () => _open(n),
                 );
               },
             ),

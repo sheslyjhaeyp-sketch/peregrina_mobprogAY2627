@@ -14,10 +14,11 @@ peregrina_mobprog/
 │   │   ├── notification_item.dart    Notification data + 20 sample notifications
 │   │   └── profile.dart              followers/following, About entries, photos
 │   ├── screens/
+│   │   ├── detail_screen.dart        one post on its own page; Like adds a like
 │   │   ├── home_screen.dart          AppBar, PageView and BottomNavigationBar
 │   │   ├── newsfeed_screen.dart      ListView.builder of PostCards
 │   │   ├── friends_screen.dart       list of people in the feed
-│   │   ├── notification_screen.dart  list of CustomInformation rows
+│   │   ├── notification_screen.dart  list of CustomInformation rows (tap -> detail)
 │   │   └── profile_screen.dart       cover, profile picture, Posts/About/Photos tabs
 │   ├── widgets/
 │   │   ├── app_image.dart            asset or network image, with fallback
@@ -25,7 +26,7 @@ peregrina_mobprog/
 │   │   ├── custom_info.dart          CustomInformation (was notification.dart)
 │   │   ├── custom_text.dart
 │   │   ├── post_action_button.dart
-│   │   ├── post_card.dart            PostCard (was newsfeed_card.dart)
+│   │   ├── post_card.dart            PostCard (was newsfeed_card.dart); tap -> detail
 │   │   └── user_avatar.dart
 │   ├── constants.dart                app name, colors, profile/cover photo
 │   └── main.dart
@@ -178,7 +179,7 @@ screen.
   exception, and `Image.network` can fail on a bad URL or no internet. `AppImage` checks for empty values first and gives
   both kinds an `errorBuilder`. For profile pictures, `CircleAvatar` draws the
   photo over the initials, so if the photo fails the initials show. My profile
-  photo (`assets/images/me.jpg`) uses the same fallback until the file is added.
+  photo is `assets/images/me.jpg`.
 - **The tabs needed a height.** The lab sample put `TabBarView` in a
   `SizedBox(height: 2000)` inside a `SingleChildScrollView`, which leaves empty
   space or cuts content off. I used `NestedScrollView`: the header scrolls
@@ -195,3 +196,59 @@ screen.
   asset/network detection, that empty and broken images fall back instead of
   crashing, `formatCount`, and that the profile shows my name, the counts, a
   working Follow button, the About entries and the GridView.
+
+## Lab Activity 4: discussion
+
+**Lab Activity 4A: Interactive Widgets**
+
+### What was added
+
+| Requirement | How it was done |
+|---|---|
+| New file | `screens/detail_screen.dart`: shows one post on its own page (photo, name, date, text, Like / Comment / Share) |
+| Revision | `notification.dart` → `custom_info.dart` with the class `CustomInformation` (done in Lab 3A, kept) |
+| Enhancement 1: clickable PostCard | The whole `PostCard` is wrapped in an `InkWell`. Tapping it pushes `DetailScreen` with `Navigator.push` and passes the post's values. The newsfeed and the Profile's Posts tab both get this because they use the same card |
+| Enhancement 2: notification picture | `CustomInformation` shows the person's photo (asset or network). If there is no photo or it fails to load, it shows a person icon on grey (`UserAvatar(fallbackIcon: Icons.person)`). Tapping a notification also marks it read and opens `DetailScreen` |
+| Enhancement 3: likes on DetailScreen | `DetailScreen` is a `StatefulWidget`. The count is kept in the State and every tap on Like runs `setState(() => _likes++)`, so the number goes up on screen and the thumb turns coral |
+
+### How the screens work together
+
+- **One detail screen, two ways in.** Both `PostCard` and the notification row
+  open the same `DetailScreen`. Each one only passes data (name, text, date,
+  likes, photos), so the detail screen doesn't need to know where it was
+  opened from.
+- **Reusing widgets.** `DetailScreen` reuses `PostActionButton` for Like /
+  Comment / Share, `UserAvatar` for the profile picture, `AppImage` for the
+  photo and `MissingImage` (from `post_card.dart`) when a post's photo is
+  missing. So the detail page looks and behaves like the card it came from.
+- **Going back.** `Navigator.push` puts the detail page on top of the home
+  screen, so the AppBar's back arrow (or Android's back button) returns to the
+  same tab and scroll position.
+
+### Challenges and how I addressed them
+
+- **The likes didn't update in the sample.** The lab sample is a
+  `StatelessWidget` with `// ignore: must_be_immutable` and a non-final
+  `numOfLikes`. Changing that field doesn't redraw anything, because only
+  `setState` in a `State` object tells Flutter to rebuild. I made
+  `DetailScreen` stateful: the widget keeps the starting count as `final`, and
+  the State copies it into `_likes` and increments that. No `ignore` comment
+  is needed.
+- **Taps inside a tappable card.** The Like, Comment and Share buttons sit
+  inside the clickable card. Flutter gives the tap to the innermost widget, so
+  tapping Like still only likes the post, and tapping anywhere else opens the
+  detail page. I added `clipBehavior: Clip.antiAlias` to the `Card` so the
+  ripple stays inside the rounded corners.
+- **Person icon vs initials.** Lab 3A showed initials when there was no
+  photo. The lab now asks for a person icon in notifications, so I added an
+  optional `fallbackIcon` to `UserAvatar` instead of making a second avatar
+  widget. Notifications pass `Icons.person`; posts still show initials.
+- **Likes are not saved.** The sample posts are constant data, so a like on
+  the detail page is not sent back to the newsfeed card and resets when you
+  open the post again. Saving it would need shared state (for example the
+  `provider` package, which the lab lists for later).
+- **Testing.** `test/app_test.dart` now has 14 tests. The new ones check that
+  tapping a `PostCard` opens `DetailScreen`, that each Like tap adds one, that
+  0 likes shows "Like", that notifications use a photo or the person icon, and
+  that tapping a notification opens the detail page and the back button
+  returns.
